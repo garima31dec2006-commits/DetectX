@@ -1,0 +1,20 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<header>
+    <nav>
+        <div>
+            <h1>&#x1F6E1; DetectX · Admin Console</h1>
+            <p>Signed in as <strong><c:out value="${sessionScope.username}"/></strong> · Fraud Operations</p>
+        </div>
+        <div class="nav-actions">
+            <a class="btn secondary nav-btn" href="${pageContext.request.contextPath}/admin">Overview</a>
+            <a class="btn secondary nav-btn" href="${pageContext.request.contextPath}/admin/cases">Cases</a>
+            <a class="btn secondary nav-btn" href="${pageContext.request.contextPath}/admin/model">Model &amp; Metrics</a>
+            <a class="btn secondary nav-btn" href="${pageContext.request.contextPath}/admin/audit">Audit Log</a>
+            <button type="button" class="btn secondary nav-btn" id="themeToggle" aria-label="Toggle theme">Theme</button>
+            <form method="post" action="${pageContext.request.contextPath}/logout" class="inline-form">
+                <input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+                <button type="submit" class="btn secondary nav-btn">Logout</button>
+            </form>
+        </div>
+    </nav>
+</header>
