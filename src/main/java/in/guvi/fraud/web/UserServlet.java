@@ -67,11 +67,11 @@ public class UserServlet extends HttpServlet {
             }
 
             detector.evaluate(t);
-            txDao.save(t);
-            auditDao.log(username, "TX_SUBMITTED", "Tx #" + t.id + " ₹" + t.amount + " -> " + t.decision + " (" + t.riskScore + ")");
+            long savedId = txDao.save(t);
+            auditDao.log(username, "TX_SUBMITTED", "Tx #" + savedId + " ₹" + t.amount + " -> " + t.decision + " (" + t.riskScore + ")");
 
-            Flash.success(req, "Transaction #" + t.id + " analyzed: " + t.decision + " (Risk " + t.riskScore + "/100).");
-            res.sendRedirect(req.getContextPath() + "/user");
+            Flash.success(req, "Transaction #" + savedId + " analyzed: " + t.decision + " (Risk " + t.riskScore + "/100).");
+            res.sendRedirect(req.getContextPath() + "/user/result?id=" + savedId);
         } catch (IllegalArgumentException e) {
             Flash.error(req, e.getMessage());
             Flash.put(req, "amountVal", amountRaw);

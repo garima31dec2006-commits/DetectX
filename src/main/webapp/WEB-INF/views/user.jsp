@@ -15,10 +15,13 @@
             <h1>&#x1F6E1; DetectX · Customer Portal</h1>
             <p>Signed in as <strong><c:out value="${sessionScope.fullName}"/></strong> (<c:out value="${sessionScope.customerId}"/>)</p>
         </div>
-        <form method="post" action="${pageContext.request.contextPath}/logout" class="inline-form">
-            <input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
-            <button type="submit" class="btn secondary nav-btn">Logout</button>
-        </form>
+        <div class="nav-actions">
+            <button type="button" class="btn secondary nav-btn" id="themeToggle" aria-label="Toggle theme">Theme</button>
+            <form method="post" action="${pageContext.request.contextPath}/logout" class="inline-form">
+                <input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+                <button type="submit" class="btn secondary nav-btn">Logout</button>
+            </form>
+        </div>
     </nav>
 </header>
 <main>
@@ -31,14 +34,14 @@
     <div class="layout">
         <section class="card">
             <h2>Analyze transaction</h2>
-            <form method="post" action="${pageContext.request.contextPath}/user">
+            <form method="post" action="${pageContext.request.contextPath}/user" data-guard-submit="true">
                 <input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
                 <label>Customer ID</label>
                 <input value="<c:out value='${sessionScope.customerId}'/>" disabled>
 
                 <label for="amount">Amount (INR)</label>
                 <input id="amount" name="amount" type="number" min="0.01" max="10000000" step="0.01"
-                       value="<c:out value='${amountVal}'/>" required>
+                       value="<c:out value='${amountVal}'/>" placeholder="e.g. 1250.00" required>
 
                 <label for="paymentMethod">Payment method</label>
                 <select id="paymentMethod" name="paymentMethod" required>
@@ -57,6 +60,11 @@
                         </option>
                     </c:forEach>
                 </select>
+
+                <div class="preset-row">
+                    <button type="button" class="btn secondary preset-btn" data-preset-amount="650" data-preset-method="UPI" data-preset-location="Bengaluru">Low-risk sample</button>
+                    <button type="button" class="btn secondary preset-btn" data-preset-amount="75000" data-preset-method="Gift Card" data-preset-location="Unknown / VPN">High-risk sample</button>
+                </div>
 
                 <button type="submit">Analyze &amp; Save</button>
             </form>
@@ -87,7 +95,11 @@
                         <c:otherwise>
                             <c:forEach var="t" items="${tx}">
                                 <tr>
-                                    <td>#<c:out value="${t.id}"/></td>
+                                    <td>
+                                        <a class="tx-link" href="${pageContext.request.contextPath}/user/result?id=<c:out value='${t.id}'/>">
+                                            #<c:out value="${t.id}"/>
+                                        </a>
+                                    </td>
                                     <td><c:out value="${t.formattedCreatedAt}"/></td>
                                     <td>&#8377;<c:out value="${t.amount}"/></td>
                                     <td><c:out value="${t.paymentMethod}"/></td>
@@ -105,5 +117,6 @@
         </section>
     </div>
 </main>
+<script src="${pageContext.request.contextPath}/js/app.js"></script>
 </body>
 </html>
