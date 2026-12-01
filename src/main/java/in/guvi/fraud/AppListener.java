@@ -1,3 +1,48 @@
 package in.guvi.fraud;
-import in.guvi.fraud.db.Database;import in.guvi.fraud.dao.TransactionDao;import in.guvi.fraud.service.*;import jakarta.servlet.*;import jakarta.servlet.annotation.WebListener;
-@WebListener public class AppListener implements ServletContextListener{public void contextInitialized(ServletContextEvent e){Database.initialize();TransactionDao d=new TransactionDao();MlFraudModel m=new MlFraudModel();try{m.train();}catch(Exception x){throw new IllegalStateException("ML model training failed",x);}e.getServletContext().setAttribute("dao",d);e.getServletContext().setAttribute("model",m);e.getServletContext().setAttribute("detector",new DetectionService(d,m));}}
+
+import in.guvi.fraud.dao.*;
+import in.guvi.fraud.db.Database;
+import in.guvi.fraud.service.DetectionService;
+import in.guvi.fraud.service.MlFraudModel;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
+import jakarta.servlet.annotation.WebListener;
+
+@WebListener
+public class AppListener implements ServletContextListener {
+
+    @Override
+    public void contextInitialized(ServletContextEvent e) {
+        Database.initialize();
+
+        TransactionDao txDao = new TransactionDao();
+        UserDao userDao = new UserDao();
+        SettingsDao settingsDao = new SettingsDao();
+        LocationDao locationDao = new LocationDao();
+        AuditDao auditDao = new AuditDao();
+        ModelRunDao modelRunDao = new ModelRunDao();
+
+        MlFraudModel model = new MlFraudModel();
+        try {
+            model.train();
+        } catch (Exception ex) {
+            throw new IllegalStateException("ML model training failed", ex);
+        }
+
+        ServletContext ctx = e.getServletContext();
+        ctx.setAttribute("dao", txDao);
+        ctx.setAttribute("userDao", userDao);
+        ctx.setAttribute("settingsDao", settingsDao);
+        ctx.setAttribute("locationDao", locationDao);
+        ctx.setAttribute("auditDao", auditDao);
+        ctx.setAttribute("modelRunDao", modelRunDao);
+        ctx.setAttribute("model", model);
+        ctx.setAttribute("detector", new DetectionService(txDao, model));
+    }
+
+    @Override
+    public void contextDestroyed(ServletContextEvent e) {
+        Database.closePool();
+    }
+}
