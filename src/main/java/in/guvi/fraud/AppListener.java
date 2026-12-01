@@ -4,6 +4,7 @@ import in.guvi.fraud.dao.*;
 import in.guvi.fraud.db.Database;
 import in.guvi.fraud.service.DetectionService;
 import in.guvi.fraud.service.MlFraudModel;
+import in.guvi.fraud.service.RuleEngine;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -22,10 +23,11 @@ public class AppListener implements ServletContextListener {
         LocationDao locationDao = new LocationDao();
         AuditDao auditDao = new AuditDao();
         ModelRunDao modelRunDao = new ModelRunDao();
+        RuleEngine ruleEngine = new RuleEngine();
 
         MlFraudModel model = new MlFraudModel();
         try {
-            model.train();
+            model.train(txDao.listReviewedLabeled(), locationDao, "startup", modelRunDao);
         } catch (Exception ex) {
             throw new IllegalStateException("ML model training failed", ex);
         }
@@ -37,8 +39,9 @@ public class AppListener implements ServletContextListener {
         ctx.setAttribute("locationDao", locationDao);
         ctx.setAttribute("auditDao", auditDao);
         ctx.setAttribute("modelRunDao", modelRunDao);
+        ctx.setAttribute("ruleEngine", ruleEngine);
         ctx.setAttribute("model", model);
-        ctx.setAttribute("detector", new DetectionService(txDao, model));
+        ctx.setAttribute("detector", new DetectionService(txDao, model, settingsDao, locationDao, ruleEngine));
     }
 
     @Override
